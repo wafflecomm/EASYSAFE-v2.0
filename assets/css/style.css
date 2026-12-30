@@ -50,7 +50,9 @@ body {
     gap: 2rem;
 }
 
-/* Ambient Glow */
+/* 배경 효과가 화면 너비를 늘리지 않도록 영역을 제한합니다. */
+.ambient-background { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+
 .ambient-glow {
     position: absolute;
     width: 600px;
@@ -125,4 +127,19 @@ body {
 
 .delay-400 {
     animation-delay: 400ms;
+}
+/* 고정 메뉴와 모바일 본문 */
+section[id] { scroll-margin-top: 6.5rem; }
+main h1, main h2 { word-break: keep-all; text-wrap: balance; }
+#navbar { gap: 1rem; transition-property: background-color, box-shadow; }
+#navbar a { white-space: nowrap; }
+@media (max-width: 639px) {
+    #navbar { gap: .5rem; padding-inline: .75rem !important; }
+    #navbar .ml-auto { gap: .35rem; }
+    #navbar .ml-auto a { padding: .6rem .55rem; font-size: .8rem; }
+    #navbar img { max-width: 30vw; object-fit: contain; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fade-up { animation: none; opacity: 1; transform: none; }
+    html.scroll-smooth { scroll-behavior: auto; }
 }

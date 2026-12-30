@@ -1,0 +1,22 @@
+# 공개 홈페이지의 루트 규칙입니다. 기존 호스팅 규칙보다 먼저 적용하세요.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 외부에서 요청한 중복 홈만 처리합니다. DirectoryIndex 내부 요청은 제외합니다.
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?easysafe\.co\.kr(?::(?:80|443))?$ [NC]
+    RewriteCond %{THE_REQUEST} \s(?:/{2,}(?:index\.html)?|/index\.html)(?:\?|\s) [NC]
+    RewriteRule ^ https://www.easysafe.co.kr/ [R=301,L]
+
+    # 대표 호스트로 이동할 때 경로 앞에 슬래시를 중복해서 붙이지 않습니다.
+    RewriteCond %{HTTP_HOST} ^easysafe\.co\.kr(?::(?:80|443))?$ [NC]
+    RewriteRule ^ https://www.easysafe.co.kr%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^www\.easysafe\.co\.kr(?::80)?$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+    RewriteRule ^ https://www.easysafe.co.kr%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^www\.easysafe\.co\.kr(?::443)?$ [NC]
+    RewriteCond %{THE_REQUEST} \s/solutions/risk-assessment/index\.html(?:\?|\s)
+    RewriteRule ^solutions/risk-assessment/index\.html$ /solutions/risk-assessment/ [R=301,L]
+</IfModule>
