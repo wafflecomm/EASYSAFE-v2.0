@@ -1,6 +1,16 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
+    // 외부 이동만 측정합니다. 문의 제출이나 앱 설치를 의미하지 않습니다.
+    document.querySelectorAll('a[data-event]').forEach(link => {
+        link.addEventListener('click', () => {
+            if (typeof window.gtag !== 'function') return;
+            const params = link.dataset.store ? { store: link.dataset.store } : {};
+            window.gtag('event', link.dataset.event, params);
+        });
+    });
+
     // 1. 스크롤 등장 애니메이션 (Intersection Observer)
-    const observer = new IntersectionObserver((entries) => {
+    const animate = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const observer = animate && new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
                 entry.target.style.animationPlayState = 'running';
@@ -10,6 +20,7 @@
     }, { threshold: 0.1 });
 
     document.querySelectorAll('.fade-up').forEach((el) => {
+        if (!observer || el.getBoundingClientRect().top < window.innerHeight) return;
         el.style.animationPlayState = 'paused';
         observer.observe(el);
     });
@@ -39,7 +50,7 @@
 
     // 4. 숫자 카운팅 애니메이션
     const counters = document.querySelectorAll('.counter');
-    const countObserver = new IntersectionObserver((entries) => {
+    const countObserver = animate && new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const target = entry.target;
@@ -66,7 +77,7 @@
         });
     }, { threshold: 0.5 });
     
-    counters.forEach(counter => countObserver.observe(counter));
+    if (countObserver) counters.forEach(counter => countObserver.observe(counter));
 
     // 5. Scroll to Top 로직
     const scrollToTopBtn = document.getElementById('scrollToTopBtn');
